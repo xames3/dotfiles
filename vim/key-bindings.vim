@@ -17,8 +17,9 @@ let mapleader = " "
 " -----------------------------------------------------------------------------
 " General key-bindings/remappings
 " -----------------------------------------------------------------------------
-nnoremap <leader>cc              <Cmd>let &cc = empty(&cc) ? '80' : ''<CR>
+nnoremap <leader>cc              <Cmd>call ToggleColorColumn()<CR>
 nnoremap <leader>cd              :Ex<CR>
+nnoremap <leader>kb              <Cmd>call BrowseKeyHints()<CR>
 nnoremap <leader>nt              :tabnew<CR>
 nnoremap <leader>ve              :rightbelow vsplit<Space>
 nnoremap <leader>vt              :vertical botright terminal<CR>
@@ -68,6 +69,21 @@ nnoremap <leader>fh              :browse oldfiles<CR>
 nnoremap <leader>fr              :find **<Left>
 
 " -----------------------------------------------------------------------------
+" Python REPL related key-bindings/remappings
+" -----------------------------------------------------------------------------
+if exists('*PythonRepl')
+    nnoremap <leader>r           <Cmd>call PythonRepl()<CR>
+    nnoremap <leader>R           <Cmd>call PythonReplClear()<CR>
+    xnoremap <leader>r           <Esc><Cmd>call PythonReplRun(line("'<"),
+        \ line("'>"))<CR>
+elseif has('terminal')
+    nnoremap <leader>r           :update<Bar>vertical botright terminal
+        \ python3 -i %<CR>
+else
+    nnoremap <leader>r           :update<Bar>!python3 -i %<CR>
+endif
+
+" -----------------------------------------------------------------------------
 " Insert mode abbreviations
 " -----------------------------------------------------------------------------
 inoreabbrev <expr> xright       "→"
@@ -83,81 +99,17 @@ inoreabbrev <expr> fileinfo strftime(
 \ )
 
 " -----------------------------------------------------------------------------
-" Python REPL related key-bindings/remappings
-" -----------------------------------------------------------------------------
-" NOTE. `<Esc>` leaves the REPL again, and what it showed stays in the code
-" until `<leader>R`, see `repl.vim`. A Vim that can't do that runs the file in
-" a terminal, or else in the shell, instead.
-if exists('*PythonRepl')
-    nnoremap <leader>r           <Cmd>call PythonRepl()<CR>
-    nnoremap <leader>R           <Cmd>call PythonReplClear()<CR>
-elseif has('terminal')
-    nnoremap <leader>r           :update<Bar>vertical botright terminal
-        \ python3 -i %<CR>
-else
-    nnoremap <leader>r           :update<Bar>!python3 -i %<CR>
-endif
-
-" -----------------------------------------------------------------------------
 " Insert mode related key-bindings/remappings
 " -----------------------------------------------------------------------------
-" NOTE. A closing bracket or quote that is already there is typed over, instead
-" of being doubled, and <BS> in the middle of an empty pair deletes both. A pair
-" is only made where it makes sense: a bracket before a word is left alone, so
-" are quotes in the middle of a word (`don't`), in front of a word, after the
-" first two quotes of `"""` (a docstring) and right after a closing quote, and
-" `"` in Vim script (where it starts a comment). `'` is not paired in prose
-" either. Python's string prefixes (`f"`, `rb'`) don't count as a word.
-function! s:Overtype(close) abort
-    return strpart(getline('.'), col('.') - 1, 1) ==# a:close
-        \ ? "\<Right>" : a:close
-endfunction
-
-function! s:Open(open, close) abort
-    let l:next = strpart(getline('.'), col('.') - 1, 1)
-    return l:next =~# '^\%(\s\|[)\]}"'']\)\=$'
-        \ ? a:open . a:close . "\<Left>" : a:open
-endfunction
-
-function! s:Quote(quote) abort
-    let l:line = getline('.')
-    let l:prev = strpart(l:line, col('.') - 2, 1)
-    let l:next = strpart(l:line, col('.') - 1, 1)
-    let l:before = strpart(l:line, 0, col('.') - 1)
-    if l:next ==# a:quote
-        return "\<Right>"
-    endif
-    let l:prose = &filetype =~# '^\%(markdown\|text\|rst\|gitcommit\|mail\)$'
-    if (&filetype ==# 'vim' && a:quote ==# '"')
-        \ || (l:prose && a:quote ==# "'")
-        \ || l:next =~# '\w'
-        \ || l:before =~# a:quote . a:quote . '$'
-        \ || l:before =~# '\w' . a:quote . '$'
-        return a:quote
-    endif
-    let l:prefix = &filetype ==# 'python'
-        \ && l:before =~? '\%(^\|\W\)\%(br\|rb\|fr\|rf\|[bfru]\)$'
-    if l:prev =~# '\w' && !l:prefix
-        return a:quote
-    endif
-    return a:quote . a:quote . "\<Left>"
-endfunction
-
-function! s:Backspace() abort
-    let l:pair = strpart(getline('.'), col('.') - 2, 2)
-    return index(['()', '[]', '{}', '""', "''"], l:pair) >= 0
-        \ ? "\<BS>\<Del>" : "\<BS>"
-endfunction
-
-inoremap <expr> (                <SID>Open('(', ')')
-inoremap <expr> [                <SID>Open('[', ']')
-inoremap <expr> {                <SID>Open('{', '}')
-inoremap <expr> )                <SID>Overtype(')')
-inoremap <expr> ]                <SID>Overtype(']')
-inoremap <expr> }                <SID>Overtype('}')
-inoremap <expr> "                <SID>Quote('"')
-inoremap <expr> '                <SID>Quote("'")
-inoremap <expr> <BS>             <SID>Backspace()
+inoremap <expr> (                PairOpen('(', ')')
+inoremap <expr> [                PairOpen('[', ']')
+inoremap <expr> {                PairOpen('{', '}')
+inoremap <expr> )                PairOvertype(')')
+inoremap <expr> ]                PairOvertype(']')
+inoremap <expr> }                PairOvertype('}')
+inoremap <expr> "                PairQuote('"')
+inoremap <expr> '                PairQuote("'")
+inoremap <expr> <BS>             PairBackspace()
 
 " -----------------------------------------------------------------------------
 " Disable arrow keys in normal and visual mode

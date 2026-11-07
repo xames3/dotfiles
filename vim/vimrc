@@ -1,11 +1,18 @@
-" ============================================================================
+" =============================================================================
 " Source all configurations
-" ============================================================================
+" =============================================================================
 "
 " Author: Akshay Mestry <xa@mes3.dev>
 " Created on: 13 December, 2017
-" Last updated on: 09 January, 2026
+" Last updated on: 25 October, 2026
 "
 " This file loads all the options/configurations from the other config files.
-source ~/.vim/options.vim               " Source general configurations
-source ~/.vim/key-bindings.vim          " Source custom key bindings
+"
+" NOTE. The files are found next to this one (whatever it was linked as), so
+" the repository can be anywhere.
+let s:dir = fnamemodify(resolve(expand('<sfile>:p')), ':h')
+
+" General options
+execute 'source' fnameescape(s:dir . '/options.vim')
+" Custom key bindings
+execute 'source' fnameescape(s:dir . '/key-bindings.vim')

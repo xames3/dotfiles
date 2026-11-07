@@ -4,7 +4,7 @@
 "
 " Author: Akshay Mestry <xa@mes3.dev>
 " Created on: 13 December 2017
-" Last updated on: 06 November 2026
+" Last updated on: 07 November 2026
 "
 " This file contains options/configurations for modifying the general
 " behaviour of my (overall) Vim text editor.
@@ -95,8 +95,9 @@ set statusline=                         " Show an empty statusline
 set statusline +=%F                     " Show complete filename
 set statusline +=\ %m%r                 " Show modified/readonly flag(s)
 set statusline +=\ %=                   " Align everything to right
-set statusline +=\ Line:\ %l/%L         " Show line X of Y
-set statusline +=\ Col:\ %c             " Show current column
+set statusline +=\ %{exists('*KeyHint')?KeyHint():''}
+set statusline +=\ line:\ %l/%L         " Show line X of Y
+set statusline +=\ ·\ col:\ %c           " Show current column
 
 " -----------------------------------------------------------------------------
 " Syntax, theme, and colour configurations
@@ -170,6 +171,167 @@ function! Alias(from, to) abort
     return getcmdtype() ==# ':' && getcmdline() ==# a:from ? a:to : a:from
 endfunction
 
+" NOTE. A closing bracket or quote that is already there is typed over, instead
+" of being doubled, and <BS> in the middle of an empty pair deletes both.
+function! PairOvertype(close) abort
+    return strpart(getline('.'), col('.') - 1, 1) ==# a:close
+        \ ? "\<Right>" : a:close
+endfunction
+
+" Typing an opening bracket: make the pair (with the cursor in between) only
+" where it makes sense, see above
+function! PairOpen(open, close) abort
+    let l:next = strpart(getline('.'), col('.') - 1, 1)
+    return l:next =~# '^\%(\s\|[)\]}"'']\)\=$'
+        \ ? a:open . a:close . "\<Left>" : a:open
+endfunction
+
+" Typing a quote: make the pair, move over a closing one, or just type it, where
+" a pair would be in the way (see above)
+function! PairQuote(quote) abort
+    let l:line = getline('.')
+    let l:prev = strpart(l:line, col('.') - 2, 1)
+    let l:next = strpart(l:line, col('.') - 1, 1)
+    let l:before = strpart(l:line, 0, col('.') - 1)
+    if l:next ==# a:quote
+        return "\<Right>"
+    endif
+    let l:prose = &filetype =~# '^\%(markdown\|text\|rst\|gitcommit\|mail\)$'
+    if (&filetype ==# 'vim' && a:quote ==# '"')
+        \ || (l:prose && a:quote ==# "'")
+        \ || l:next =~# '\w'
+        \ || l:before =~# a:quote . a:quote . '$'
+        \ || l:before =~# '\w' . a:quote . '$'
+        return a:quote
+    endif
+    let l:prefix = &filetype ==# 'python'
+        \ && l:before =~? '\%(^\|\W\)\%(br\|rb\|fr\|rf\|[bfru]\)$'
+    if l:prev =~# '\w' && !l:prefix
+        return a:quote
+    endif
+    return a:quote . a:quote . "\<Left>"
+endfunction
+
+" <BS> in the middle of an empty pair: delete both of its characters
+function! PairBackspace() abort
+    let l:pair = strpart(getline('.'), col('.') - 2, 2)
+    return index(['()', '[]', '{}', '""', "''"], l:pair) >= 0
+        \ ? "\<BS>\<Del>" : "\<BS>"
+endfunction
+
+" Key-binding hints, shown one at a time in the status line (`<leader>kb` in
+" `key-bindings.vim` shows them and goes through them with `n` and `N`). They are
+" off to begin with, set this to 1 in `vimrc` to start with them shown
+let g:key_hints_on = get(g:, 'key_hints_on', 0)
+
+" The key-bindings of this file come first, then the common ones of Vim itself
+let s:key_hints = [
+    \ 'ff: open a file in the repo',
+    \ 'fb: list the buffers',
+    \ 'fr: open a file below the current directory',
+    \ 'fg: search text in the repo',
+    \ 'fh: list the recent files',
+    \ 'nt: new tab',
+    \ 'tn: next tab',
+    \ 'tp: previous tab',
+    \ 'cd: file explorer',
+    \ 've: vertical split',
+    \ 'vt: terminal on the right',
+    \ 'st: substitute',
+    \ 'cc: toggle the colour column',
+    \ 'r: Python REPL below the line',
+    \ 'r (selected lines): run them in the REPL',
+    \ 'R: remove what the REPL left in the code',
+    \ 'kb: show these hints, n / N for the next / previous',
+    \ '<Esc>: clear the search highlight',
+    \ '<Esc><Esc> (terminal): to scroll and copy',
+    \ ':W :Q :Wq :WQ: same as :w :q :wq',
+    \ 'xright xleft xup xdown xtimes (insert): → ← ↑ ↓ ×',
+    \ 'fileinfo (insert): author and date header',
+    \ '( [ { " '' (insert): the closing one is added',
+    \ 'arrow keys are off: use h j k l',
+    \ 'ciw: change the word under the cursor',
+    \ 'ci" ci( ci[: change inside quotes / brackets',
+    \ 'viw vip: select the word / paragraph',
+    \ 'dd yy: delete / copy the line, p P paste',
+    \ 'u <C-r>: undo / redo',
+    \ '.: repeat the last change',
+    \ '* #: search the word under the cursor',
+    \ '%: jump to the matching bracket',
+    \ 'gg G: first / last line',
+    \ '<C-d> <C-u>: half a page down / up',
+    \ 'zz: centre the cursor line',
+    \ '>> <<: indent / dedent the line',
+    \ 'A I: insert at the end / start of the line',
+    \ 'o O: new line below / above',
+    \ 'J: join the line below',
+    \ '<C-a> <C-x>: increment / decrement a number',
+    \ '~ gUiw guiw: swap / upper / lower case',
+    \ 'gv: select the last selection again',
+    \ '<C-v>: select a block (columns)',
+    \ 'ma `a: set a mark, jump to it',
+    \ '<C-o> <C-i>: back / forward through jumps',
+    \ 'gd: go to the first use of the word',
+    \ 'gt gT: next / previous tab',
+    \ '<C-w>w <C-w>s <C-w>v: switch window, split',
+    \ 'zo zc: open / close a fold',
+    \ 'qa @a: record / play a macro',
+    \ 'gx: open the URL under the cursor',
+    \ 'ZZ: save and quit',
+    \ ]
+" The hint that is shown now
+let s:key_hint_index = 0
+
+" The hint to show in the status line (what `%{}` there calls), empty when they
+" are off, or the window is too narrow for it
+function! KeyHint() abort
+    " NOTE. While a status line is drawn, its window is the current one for
+    " Vim, so the window that really has the focus is `g:actual_curwin`. It is
+    " asked for with a default, as an error in the status line makes Vim empty
+    " it for good.
+    if !g:key_hints_on || winwidth(0) < 90
+        \ || str2nr(get(g:, 'actual_curwin', win_getid())) != win_getid()
+        return ''
+    endif
+    return s:key_hints[s:key_hint_index] . ' ·'
+endfunction
+
+" Show the hints, and go through them: `n` for the next, `N` for the previous.
+" `q` or <Esc> hide them, any other key ends this and is used as it would be
+" otherwise (it is the one thing that is typed again).
+function! BrowseKeyHints() abort
+    let g:key_hints_on = 1
+    let l:count = len(s:key_hints)
+    while 1
+        redrawstatus!
+        echo 'Key-binding hints: n next, N previous, q hide, any other key done'
+        redraw
+        let l:key = getcharstr()
+        if l:key ==# 'n'
+            let s:key_hint_index = (s:key_hint_index + 1) % l:count
+        elseif l:key ==# 'N'
+            let s:key_hint_index = (s:key_hint_index - 1 + l:count) % l:count
+        else
+            if l:key ==# 'q' || l:key ==# "\<Esc>"
+                let g:key_hints_on = 0
+            else
+                call feedkeys(l:key, 'it')
+            endif
+            break
+        endif
+    endwhile
+    echo ''
+    redrawstatus!
+endfunction
+
+" Show the colour column, or hide it if it is there: at 72 and 80 in Python
+" (docstrings and comments, code), at 78 in C and at 80 anywhere else
+function! ToggleColorColumn() abort
+    let l:columns = {'python': '72,80', 'c': '78'}
+    let &l:colorcolumn = empty(&l:colorcolumn)
+        \ ? get(l:columns, &filetype, '80') : ''
+endfunction
+
 " Highlight (window-local) matches in the windows that show a file, not in the
 " terminals, help, quickfix, ... (the matches are made again when a window shows
 " another buffer)
@@ -222,7 +384,7 @@ augroup FileTypeSpecificConfigurations
     autocmd FileType c          setlocal textwidth=78 colorcolumn=78
         \ formatoptions+=t
     autocmd FileType netrw      setlocal bufhidden=delete
-    autocmd FileType python     setlocal colorcolumn=72,80 formatoptions-=t
+    autocmd FileType python     setlocal formatoptions-=t
     autocmd FileType python     setlocal foldmethod=indent foldlevel=99
     autocmd FileType rst        setlocal textwidth=80 spell colorcolumn=80
     autocmd FileType vim        setlocal textwidth=0
