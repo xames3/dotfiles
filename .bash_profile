@@ -2,33 +2,40 @@
 #
 # Author: Akshay Mestry <xa@mes3.dev>
 # Created on: 13 December, 2020
-# Last updated on: 20 January, 2026
+# Last updated on: 25 October, 2026
 #
 # This file contains setup that is executed when starting a "login shell". It's
-# used to set up environment, such as defining user-specific environment
-# variables and `PATH` variable, which determines where the system searchs for
-# executable binaries.
+# used to make sure the environment, such as the `PATH` variable, which
+# determines where the system searches for executable binaries, is ready before
+# the interactive configuration is loaded.
 #
 # A few things to understand about `bash_profile`:
-# - It runs just once upon logging into a system, such as starting a console
-#   session or logging in via SSH.
-# - It is the ideal place to export variables that should be available for the
-#   entire session, such as `PATH`, `EDITOR`, etc.
-# - A key difference between `.bashrc` and `.bash_profile` is, `.bashrc` runs
-#   every time a new terminal window is opened, whereas `.bash_profile` runs
-#   only once after system boot. Thus, it makes a lot of sense to put all the
-#   heavy configurations, aliases, and functions in `.bashrc` and environment
-#   variables in `.bash_profile`.
+# - It runs once per login shell, such as starting a console session, logging
+#   in via SSH, or opening a new window/tab in macOS's `Terminal` application.
+# - A key difference between `.bashrc` and `.bash_profile` is, `.bashrc` is
+#   read by interactive non-login shells (like a subshell or a `tmux` pane),
+#   whereas `.bash_profile` is only read by login shells.
+# - Since login shells don't read `.bashrc` on their own, this file sources it.
+#   Thus, all the configurations, aliases, environment variables, and functions
+#   live in `.bashrc`, and this file only prepares what `.bashrc` depends on.
 #
 # NOTE.
 # On macOS, the default `Terminal` application treats every new terminal window
 # or tab as a login shell, simply put, it reads `.bash_profile` instead of the
 # `.bashrc` for new sessions.
 
+# Add the Homebrew shell environment (before `.bashrc`, as it needs `brew`,
+# `pyenv`, etc. on `PATH`), from wherever Homebrew is on this machine
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew \
+    /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [ -x "$_brew" ]; then
+        eval "$("$_brew" shellenv)"
+        break
+    fi
+done
+unset _brew
+
 # Always load interactive config
 if [ -f ~/.bashrc ]; then
     source ~/.bashrc
 fi
-
-# Add the Homebrew shell environment
-eval "$(/opt/homebrew/bin/brew shellenv)"
