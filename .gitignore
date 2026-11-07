@@ -1,1 +1,12 @@
-vim/pack
+# Only what is specific to this repository. The rest (OS, editor, Python, ...)
+# is in `.gitignore_global`, which `.gitconfig` points git at.
+#
+# NOTE. These are repeated here so a fresh clone is clean before the global
+# file is linked into place.
+.DS_Store
+.netrwhist
+*.sw[op]
+
+# Project's mess
+archive/*
+.gitignore_global
