@@ -10,7 +10,7 @@
 " inspired by `Monokai` theme.
 
 " -----------------------------------------------------------------------------
-" Color hex & description
+" Colour hex & description
 " -----------------------------------------------------------------------------
 " #111111     Background/Statusline foreground (A)
 " #c61e5c     Red/Magenta

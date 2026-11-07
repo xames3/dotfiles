@@ -5,7 +5,7 @@
 # Last updated on: 25 October, 2026
 #
 # This file contains the configurations that are shared between bash and zsh,
-# so that they live in one place: environment variables, aliases, and the
+# so that they live in one place: environment variables, aliases and the
 # utility functions. It is sourced by `.bashrc` and `.zshrc` (after they have
 # defined `error`, which has to know about the shell it runs in), and it only
 # uses syntax that both of them understand.
@@ -200,12 +200,12 @@ github: github [-hv] [-a application]
       -v        Use verbose output
 
     The default behaviour is to open the GitHub repository in the default
-    browser. Available browsers are Safari (default), Microsoft Edge, and
+    browser. Available browsers are Safari (default), Microsoft Edge and
     Chrome.
 
     Exit Status:
     Returns 0 on success, 1 if the directory is not a git repository, has no
-    origin remote, or the remote is not hosted on GitHub.
+    origin remote or the remote is not hosted on GitHub.
 EOF
                 return 0
                 ;;

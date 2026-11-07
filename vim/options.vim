@@ -38,7 +38,7 @@ set path+=**                            " Search down into subfolders
 set relativenumber                      " Show relative line number
 set scrolloff=5                         " Keep 5 lines of context around cursor
 set shiftwidth=4                        " Shift (in/dedent) by X spaces
-set showmatch                           " Show matching (), [], or {}
+set showmatch                           " Show matching (), [] or {}
 set smartcase                           " Override ignorecase if search has caps
 set softtabstop=4                       " Spaces inserted by <Tab>/<BS>
 set spelllang=en_gb                     " Set British English as language
@@ -100,7 +100,7 @@ set statusline +=\ line:\ %l/%L         " Show line X of Y
 set statusline +=\ ·\ col:\ %c           " Show current column
 
 " -----------------------------------------------------------------------------
-" Syntax, theme, and colour configurations
+" Syntax, theme and colour configurations
 " -----------------------------------------------------------------------------
 syntax on                               " Enable syntax highlighting
 colorscheme lottie                      " Colour theme + syntax highlighting
@@ -132,7 +132,7 @@ function! s:UpdateLastUpdated() abort
 endfunction
 
 " Remove git commit message template line (only if it's there, so amends,
-" rebases, and merges are left alone)
+" rebases and merges are left alone)
 function! s:RemoveTemplateLine() abort
     let l:lnum = search('^<type>(<optional-scope>)', 'nw')
     if !l:lnum

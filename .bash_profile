@@ -11,12 +11,12 @@
 #
 # A few things to understand about `bash_profile`:
 # - It runs once per login shell, such as starting a console session, logging
-#   in via SSH, or opening a new window/tab in macOS's `Terminal` application.
+#   in via SSH or opening a new window/tab in macOS's `Terminal` application.
 # - A key difference between `.bashrc` and `.bash_profile` is, `.bashrc` is
 #   read by interactive non-login shells (like a subshell or a `tmux` pane),
 #   whereas `.bash_profile` is only read by login shells.
 # - Since login shells don't read `.bashrc` on their own, this file sources it.
-#   Thus, all the configurations, aliases, environment variables, and functions
+#   Thus, all the configurations, aliases, environment variables and functions
 #   live in `.bashrc`, and this file only prepares what `.bashrc` depends on.
 #
 # NOTE.
