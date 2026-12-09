@@ -51,6 +51,7 @@ alias tmp="cd $DEVELOPER/tmp"
 alias today='python3 -m calendar $(date +"%Y %m")'
 alias update="brew update && brew upgrade"
 alias website="cd $SANDBOX/website"
+alias kamiki="cd $SANDBOX/kamiki"
 
 # macOS's (BSD) `ls` has no `--color`, use `-G` there
 if ls --color=auto / > /dev/null 2>&1; then
@@ -65,17 +66,17 @@ fi
 
 # error: error [arg ...]
 #
-# Print error message to stderr.
+# Write an error message to stderr.
 #
-# This function displays the ARGs (error message), separated by a single space
-# and followed by a newline, on the stderr with script name and the calling
-# function name or command.
+# This function writes the ARGs to stderr, with one space between them and a
+# newline at the end. Before the message, it writes the name of the script and
+# the name of the function or command that called it.
 #
 # Options:
 #     -e    show only the error message
 #
 # Exit Status:
-# The return code is always non-zero (1), indicating an error in execution.
+# The return code is always 1.
 error() {
     local options
     local OPTIND=1
@@ -125,15 +126,16 @@ venvpath() {
 venvpath: venvpath [-h]
     Find the path to the nearest Python virtual environment.
 
-    Walks up from the current directory, looking for a virtual environment
-    directory (venv2, env2, .venv, venv, env) at each level. Prints the
-    absolute path of the first one found, or nothing if none is found.
+    This function starts in the current directory and goes up one level at a
+    time. At each level, it looks for a virtual environment directory (venv2,
+    env2, .venv, venv or env). It writes the absolute path of the first one
+    that it finds. If it finds none, it writes nothing.
 
     Options:
       -h        Show this help and exit
 
     Exit Status:
-    Returns 0 if a virtual environment is found, 1 otherwise.
+    Returns 0 if it finds a virtual environment and 1 if it does not.
 EOF
         return 0
     fi
@@ -153,25 +155,26 @@ EOF
 
 # autovenv: autovenv [-h]
 #
-# Automatically activate or deactivate Python virtual environments.
+# Activate or deactivate a Python virtual environment automatically.
 autovenv() {
     if [[ "$1" == "-h" || "$1" == "--help" ]]; then
         cat << 'EOF'
 autovenv: autovenv [-h]
-    Automatically activate or deactivate Python virtual environments.
+    Activate or deactivate a Python virtual environment automatically.
 
-    Searches for a virtual environment in the current directory tree using
-    venvpath. Activates the environment if one is found and not already
-    active. Deactivates the current environment when navigating away from its
-    directory tree. Respects manual deactivation: running deactivate
-    suppresses re-activation until you leave and re-enter the directory.
+    This function uses venvpath to find a virtual environment in the current
+    directory or above it. If it finds one and no environment is active, it
+    activates that one. If you go out of the directory of the environment, it
+    deactivates the environment. If you run deactivate, it does not activate
+    the environment again until you go out of the directory and come back.
 
-    An environment you activated by hand is left alone. Only one that was
-    inherited from a parent process (it is in $VIRTUAL_ENV, but there is no
-    deactivate function, e.g. in a Vim terminal) is forgotten.
+    It does not change an environment that you activated yourself. It clears
+    only an environment that it got from a parent process. That environment
+    is in $VIRTUAL_ENV, but it has no deactivate function. This occurs, for
+    example, in a Vim terminal.
 
-    This function is normally invoked automatically before every prompt and
-    does not need to be called directly.
+    The shell runs this function before each prompt. You do not need to run
+    it yourself.
 
     Options:
       -h        Show this help and exit
@@ -182,7 +185,7 @@ EOF
         return 0
     fi
 
-    # NOTE. Do not name this `path`, zsh ties it to `$PATH`.
+    # NOTE. Do not use the name `path`. zsh connects it to `$PATH`.
     local venv
     venv="$(venvpath)"
 
@@ -237,23 +240,22 @@ github() {
 github: github [-hv] [-a application]
     Open the current git repository on GitHub.
 
-    Check if the current directory is a valid git repository. If it is, open
-    the repository page in the default browser.
+    This function makes sure that the current directory is in a git
+    repository. Then it opens the page of the repository in a browser.
 
-    Only GitHub-hosted repositories are supported.
+    It supports only repositories that GitHub hosts.
 
     Options:
-      -a        Application to launch to open GitHub repository
+      -a        Open the page in this browser
       -h        Show this help and exit
-      -v        Use verbose output
+      -v        Show the URL and the browser before the page opens
 
-    The default behaviour is to open the GitHub repository in the default
-    browser. Available browsers are Safari (default), Microsoft Edge and
-    Chrome.
+    The default browser is Safari. You can also use Microsoft Edge or Chrome.
 
     Exit Status:
-    Returns 0 on success, 1 if the directory is not a git repository, has no
-    origin remote or the remote is not hosted on GitHub.
+    Returns 0 if the page opens. Returns 1 if the directory is not in a git
+    repository, if there is no origin remote or if GitHub does not host the
+    remote.
 EOF
                 return 0
                 ;;
