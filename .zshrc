@@ -4,8 +4,17 @@
 # Created on: 13 December, 2020
 # Last updated on: 25 October, 2026
 #
-# This file contains my zsh-related configurations. What bash and zsh have in
-# common (variables, aliases, functions) lives in `shell/common`.
+# This file contains my zsh-related configurations. What bash and zsh share
+# lives in `shell/common`.
+
+# =============================================================================
+# Source what is shared with bash
+# =============================================================================
+# NOTE. A login shell sourced it in `.zprofile` at start-up (context `file`).
+if [[ ! ( -o login && $ZSH_EVAL_CONTEXT == file ) \
+    && -r "${${(%):-%x}:A:h}/shell/common" ]]; then
+    . "${${(%):-%x}:A:h}/shell/common"
+fi
 
 # =============================================================================
 # Check if the session is running interactively
@@ -32,20 +41,14 @@ fi
 export PS1="%F{81}%1~%f %F{41}%#%f "
 (( ${+functions[update_terminal_cwd]} )) || update_terminal_cwd() { :; }
 
-# History is shared between sessions, and neither duplicates nor commands
-# starting with a space are kept
 export HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
 export HISTSIZE=10000
 export SAVEHIST=10000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 
 # =============================================================================
-# Source what is shared with bash, and set the zsh-only aliases and hooks
+# Set the zsh-only aliases and hooks
 # =============================================================================
-# NOTE. `%x` is the file being sourced, `:A` resolves the symlink to this repo.
-[[ -r "${${(%):-%x}:A:h}/shell/common" ]] \
-    && . "${${(%):-%x}:A:h}/shell/common"
-
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd autovenv
 

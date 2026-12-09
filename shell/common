@@ -4,31 +4,44 @@
 # Created on: 25 October 2026
 # Last updated on: 08 December 2026
 #
-# This file contains the configurations that are shared between bash and zsh,
-# so that they live in one place: environment variables, aliases and the
-# utility functions. It is sourced by `.bashrc` and `.zshrc`, and it only uses
-# syntax that both of them understand.
+# This file contains what bash and zsh share, in syntax that both understand.
+# The environment is set for all shells, the rest only for interactive ones.
 
 # =============================================================================
 # Set environment variables
 # =============================================================================
+if [[ -z $HOMEBREW_PREFIX ]]; then
+    for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew \
+        /home/linuxbrew/.linuxbrew/bin/brew; do
+        if [[ -x $_brew ]]; then
+            eval "$("$_brew" shellenv)"
+            break
+        fi
+    done
+    unset _brew
+fi
+
 export HOMEBREW_NO_ENV_HINTS=TRUE
 export PYENV_ROOT="$HOME/.pyenv"
 export EDITOR="vim"
 export VISUAL="vim"
 
-# Directory variables
 export DOWNLOADS=$HOME/Downloads
 export DEVELOPER=$HOME/Developer
 export SANDBOX=$DEVELOPER/sandbox
 
-# Check if `$PYENV_ROOT/bin` exists, if yes, prepend it to `$PATH` (once)
 if [[ -d $PYENV_ROOT/bin ]]; then
     case ":$PATH:" in
         *":$PYENV_ROOT/bin:"*) ;;
         *) export PATH="$PYENV_ROOT/bin:$PATH" ;;
     esac
 fi
+
+# =============================================================================
+# Check if the session is running interactively
+# =============================================================================
+[[ $- == *i* ]] || return
+
 if command -v pyenv > /dev/null 2>&1; then
     eval "$(pyenv init - "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
 fi
@@ -53,7 +66,6 @@ alias update="brew update && brew upgrade"
 alias website="cd $SANDBOX/website"
 alias kamiki="cd $SANDBOX/kamiki"
 
-# macOS's (BSD) `ls` has no `--color`, use `-G` there
 if ls --color=auto / > /dev/null 2>&1; then
     alias ls="ls -gothAF --color=auto"    # Haha...
 else
