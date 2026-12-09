@@ -43,7 +43,14 @@ fi
 [[ $- == *i* ]] || return
 
 if command -v pyenv > /dev/null 2>&1; then
-    eval "$(pyenv init - "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+    eval "$(pyenv init - --no-rehash \
+        "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+    if [[ ! -e $PYENV_ROOT/shims/python \
+        || -n $(find -L "$PYENV_ROOT/versions" -maxdepth 2 \
+            -newer "$PYENV_ROOT/shims" \
+            \( -path "$PYENV_ROOT/versions" -o -name bin \)) ]]; then
+        command pyenv rehash
+    fi
 fi
 
 # =============================================================================
