@@ -5,7 +5,7 @@
 # Last updated on: 25 October, 2026
 #
 # This file contains my zsh-related configurations. What bash and zsh have in
-# common (variables, aliases, functions) lives in `shell/common.sh`.
+# common (variables, aliases, functions) lives in `shell/common`.
 
 # =============================================================================
 # Check if the session is running interactively
@@ -43,8 +43,8 @@ setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 # Source what is shared with bash, and set the zsh-only aliases and hooks
 # =============================================================================
 # NOTE. `%x` is the file being sourced, `:A` resolves the symlink to this repo.
-[[ -r "${${(%):-%x}:A:h}/shell/common.sh" ]] \
-    && . "${${(%):-%x}:A:h}/shell/common.sh"
+[[ -r "${${(%):-%x}:A:h}/shell/common" ]] \
+    && . "${${(%):-%x}:A:h}/shell/common"
 
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd autovenv

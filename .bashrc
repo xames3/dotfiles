@@ -5,7 +5,7 @@
 # Last updated on: 25 October, 2026
 #
 # This file contains my bash-related configurations. What bash and zsh have in
-# common (variables, aliases, functions) lives in `shell/common.sh`.
+# common (variables, aliases, functions) lives in `shell/common`.
 
 # =============================================================================
 # Check if the session is running interactively
@@ -62,7 +62,7 @@ if [[ -L $_rc ]]; then
     _rc="$(readlink "$_rc")"
     [[ $_rc == /* ]] || _rc="$(dirname "${BASH_SOURCE[0]}")/$_rc"
 fi
-[[ -r "${_rc%/*}/shell/common.sh" ]] && . "${_rc%/*}/shell/common.sh"
+[[ -r "${_rc%/*}/shell/common" ]] && . "${_rc%/*}/shell/common"
 unset _rc
 
 alias ebashrc="$EDITOR ~/.bashrc"
