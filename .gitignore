@@ -112,3 +112,4 @@ venv/
 
 # Project's mess
 archive/
+shell/pyenv.*

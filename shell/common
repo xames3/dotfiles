@@ -43,7 +43,26 @@ fi
 [[ $- == *i* ]] || return
 
 if command -v pyenv > /dev/null 2>&1; then
-    eval "$(pyenv init - "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+    _init="${BASH_SOURCE[0]:-$0}"
+    _init="${_init%/*}/pyenv.${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}"
+    _pyenv="$(command -v pyenv)"
+    _root=
+    [[ -r $_init ]] && read -r _root < "$_init"
+    if [[ $_root != "# $PYENV_ROOT" || $_pyenv -nt $_init \
+        || ${_pyenv%/*} -nt $_init ]]; then
+        _out="$(pyenv init - --no-rehash "${_init##*.}")" \
+            && printf '# %s\n%s\n' "$PYENV_ROOT" "$_out" > "$_init.$$" \
+            && mv -f "$_init.$$" "$_init"
+    fi
+    # shellcheck disable=SC1090
+    [[ -s $_init ]] && . "$_init"
+    if [[ ! -e $PYENV_ROOT/shims/python \
+        || -n $(find -L "$PYENV_ROOT/versions" -maxdepth 2 \
+            -newer "$PYENV_ROOT/shims" \
+            \( -path "$PYENV_ROOT/versions" -o -name bin \)) ]]; then
+        command pyenv rehash
+    fi
+    unset _init _pyenv _root _out
 fi
 
 # =============================================================================
@@ -52,15 +71,13 @@ fi
 # pointing at the now-deleted path)
 # =============================================================================
 # NOTE. Only login shells check this (every new Terminal window is one), as
-# `dscl` is slow and subshells or Vim terminals don't need the warning.
+# subshells or Vim terminals don't need the warning. `login` sets `$SHELL`
+# from that record.
 if shopt -q login_shell 2> /dev/null || [[ -o login ]]; then
-    _shell="$(dscl . -read "/Users/$USER" UserShell 2> /dev/null \
-        | awk '{print $2}')"
-    if [[ -n $_shell && ! -x $_shell ]]; then
-        echo "warning: login shell ($_shell) is stale; run:" >&2
-        echo "  chsh -s $HOMEBREW_PREFIX/bin/${_shell##*/}" >&2
+    if [[ -n $SHELL && ! -x $SHELL ]]; then
+        echo "warning: login shell ($SHELL) is stale; run:" >&2
+        echo "  chsh -s $HOMEBREW_PREFIX/bin/${SHELL##*/}" >&2
     fi
-    unset _shell
 fi
 
 # =============================================================================
