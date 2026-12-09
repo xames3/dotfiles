@@ -49,6 +49,7 @@ setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 # =============================================================================
 # Set the zsh-only aliases and hooks
 # =============================================================================
+bindkey -e
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd autovenv
 
