@@ -55,50 +55,6 @@ export HISTFILESIZE=10000
 export HISTCONTROL=ignoreboth:erasedups
 
 # =============================================================================
-# Utility functions
-# =============================================================================
-
-# error: error [arg ...]
-#
-# Print error message to stderr.
-#
-# This function displays the ARGs (error message), separated by a single space
-# and followed by a newline, on the stderr with script name and the calling
-# function name or command.
-#
-# Options:
-#     -e    show only the error message
-#
-# Exit Status:
-# The return code is always non-zero (1), indicating an error in execution.
-error() {
-    local options
-    local OPTIND=1
-    local only=false
-    local this="${BASH_SOURCE[1]##*/}"
-    local func="${FUNCNAME[1]}"
-
-    while getopts ":e" options; do
-        case "$options" in
-            e) only=true ;;
-            *) printf "error: invalid option -- %s\n" "$OPTARG" >&2 \
-                && return 1 ;;
-        esac
-    done
-
-    shift $((OPTIND - 1))
-    local emsg="$*"
-
-    if $only; then
-        printf "%s\n" "$emsg" >&2
-    else
-        printf "%s: %s: %s\n" "$this" "$func" "$emsg" >&2
-    fi
-
-    return 1
-}
-
-# =============================================================================
 # Source what is shared with zsh, and set the bash-only aliases
 # =============================================================================
 _rc="${BASH_SOURCE[0]}"

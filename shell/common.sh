@@ -1,14 +1,13 @@
 # shellcheck shell=bash
 #
 # Author: Akshay Mestry <xa@mes3.dev>
-# Created on: 25 October, 2026
-# Last updated on: 25 October, 2026
+# Created on: 25 October 2026
+# Last updated on: 08 December 2026
 #
 # This file contains the configurations that are shared between bash and zsh,
 # so that they live in one place: environment variables, aliases and the
-# utility functions. It is sourced by `.bashrc` and `.zshrc` (after they have
-# defined `error`, which has to know about the shell it runs in), and it only
-# uses syntax that both of them understand.
+# utility functions. It is sourced by `.bashrc` and `.zshrc`, and it only uses
+# syntax that both of them understand.
 
 # =============================================================================
 # Set environment variables
@@ -63,6 +62,54 @@ fi
 # =============================================================================
 # Utility functions
 # =============================================================================
+
+# error: error [arg ...]
+#
+# Print error message to stderr.
+#
+# This function displays the ARGs (error message), separated by a single space
+# and followed by a newline, on the stderr with script name and the calling
+# function name or command.
+#
+# Options:
+#     -e    show only the error message
+#
+# Exit Status:
+# The return code is always non-zero (1), indicating an error in execution.
+error() {
+    local options
+    local OPTIND=1
+    local only=false
+    local this func
+
+    if [[ -n $ZSH_VERSION ]]; then
+        this="${funcfiletrace[1]%:*}"
+        func="${funcstack[2]}"
+    else
+        this="${BASH_SOURCE[1]}"
+        func="${FUNCNAME[1]}"
+    fi
+    this="${this##*/}"
+
+    while getopts ":e" options; do
+        case "$options" in
+            e) only=true ;;
+            *) printf "error: invalid option -- %s\n" "$OPTARG" >&2 \
+                && return 1 ;;
+        esac
+    done
+
+    shift $((OPTIND - 1))
+    local emsg="$*"
+
+    if $only; then
+        printf "%s\n" "$emsg" >&2
+    else
+        printf "%s: %s: %s\n" "$this" "$func" "$emsg" >&2
+    fi
+
+    return 1
+}
 
 # venvpath: venvpath [-h]
 #
