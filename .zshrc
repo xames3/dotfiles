@@ -44,7 +44,7 @@ export PS1="%F{81}%1~%f %F{41}%(!.#.$)%f "
 export HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
 export HISTSIZE=10000
 export SAVEHIST=10000
-setopt SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
+setopt SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_IGNORE_SPACE
 
 # =============================================================================
 # Set the zsh-only aliases and hooks
