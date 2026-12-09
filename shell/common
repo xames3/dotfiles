@@ -93,7 +93,7 @@ fi
 # Utility functions
 # =============================================================================
 
-# error: error [arg ...]
+# error: error [-e] [arg ...]
 #
 # Write an error message to stderr.
 #
