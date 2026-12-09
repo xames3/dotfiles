@@ -27,24 +27,6 @@ case $- in
 esac
 
 # =============================================================================
-# Warn if the registered login shell has drifted from the current Homebrew
-# bash (happens after `brew upgrade bash` removes the old Cellar version,
-# since macOS's login shell record keeps pointing at the now-deleted path)
-# =============================================================================
-# NOTE. Only login shells check this (every new Terminal window is one), as
-# `dscl` is slow and subshells or Vim terminals don't need the warning.
-if shopt -q login_shell; then
-    _bash="/opt/homebrew/bin/bash"
-    _shell="$(dscl . -read "/Users/$USER" UserShell 2>/dev/null \
-        | awk '{print $2}')"
-    if [[ -x $_bash && -n $_shell && $_shell != "$_bash" ]]; then
-        echo "warning: login shell ($_shell) is stale; run:" >&2
-        echo "  chsh -s $_bash" >&2
-    fi
-    unset _bash _shell
-fi
-
-# =============================================================================
 # Source bash completions
 # =============================================================================
 [[ -r "/opt/homebrew/etc/profile.d/bash_completion.sh" ]] \
