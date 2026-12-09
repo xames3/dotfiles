@@ -82,6 +82,7 @@ error() {
     local only=false
     local this func
 
+    # shellcheck disable=SC2154
     if [[ -n $ZSH_VERSION ]]; then
         this="${funcfiletrace[1]%:*}"
         func="${funcstack[2]}"
