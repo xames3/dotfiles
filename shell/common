@@ -71,15 +71,13 @@ fi
 # pointing at the now-deleted path)
 # =============================================================================
 # NOTE. Only login shells check this (every new Terminal window is one), as
-# `dscl` is slow and subshells or Vim terminals don't need the warning.
+# subshells or Vim terminals don't need the warning. `login` sets `$SHELL`
+# from that record.
 if shopt -q login_shell 2> /dev/null || [[ -o login ]]; then
-    _shell="$(dscl . -read "/Users/$USER" UserShell 2> /dev/null \
-        | awk '{print $2}')"
-    if [[ -n $_shell && ! -x $_shell ]]; then
-        echo "warning: login shell ($_shell) is stale; run:" >&2
-        echo "  chsh -s $HOMEBREW_PREFIX/bin/${_shell##*/}" >&2
+    if [[ -n $SHELL && ! -x $SHELL ]]; then
+        echo "warning: login shell ($SHELL) is stale; run:" >&2
+        echo "  chsh -s $HOMEBREW_PREFIX/bin/${SHELL##*/}" >&2
     fi
-    unset _shell
 fi
 
 # =============================================================================
