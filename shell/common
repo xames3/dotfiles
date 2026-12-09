@@ -1,0 +1,317 @@
+#!/usr/bin/env bash
+#
+# Author: Akshay Mestry <xa@mes3.dev>
+# Created on: 25 October 2026
+# Last updated on: 08 December 2026
+#
+# This file contains what bash and zsh share, in syntax that both understand.
+# The environment is set for all shells, the rest only for interactive ones.
+
+# =============================================================================
+# Set environment variables
+# =============================================================================
+if [[ -z $HOMEBREW_PREFIX ]]; then
+    for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew \
+        /home/linuxbrew/.linuxbrew/bin/brew; do
+        if [[ -x $_brew ]]; then
+            eval "$("$_brew" shellenv)"
+            break
+        fi
+    done
+    unset _brew
+fi
+
+export HOMEBREW_NO_ENV_HINTS=TRUE
+export PYENV_ROOT="$HOME/.pyenv"
+export EDITOR="vim"
+export VISUAL="vim"
+
+export DOWNLOADS=$HOME/Downloads
+export DEVELOPER=$HOME/Developer
+export SANDBOX=$DEVELOPER/sandbox
+
+if [[ -d $PYENV_ROOT/bin ]]; then
+    case ":$PATH:" in
+        *":$PYENV_ROOT/bin:"*) ;;
+        *) export PATH="$PYENV_ROOT/bin:$PATH" ;;
+    esac
+fi
+
+# =============================================================================
+# Check if the session is running interactively
+# =============================================================================
+[[ $- == *i* ]] || return
+
+if command -v pyenv > /dev/null 2>&1; then
+    eval "$(pyenv init - "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"
+fi
+
+# =============================================================================
+# Warn if the registered login shell is stale (happens after `brew upgrade`
+# removes the old Cellar version, since macOS's login shell record keeps
+# pointing at the now-deleted path)
+# =============================================================================
+# NOTE. Only login shells check this (every new Terminal window is one), as
+# `dscl` is slow and subshells or Vim terminals don't need the warning.
+if shopt -q login_shell 2> /dev/null || [[ -o login ]]; then
+    _shell="$(dscl . -read "/Users/$USER" UserShell 2> /dev/null \
+        | awk '{print $2}')"
+    if [[ -n $_shell && ! -x $_shell ]]; then
+        echo "warning: login shell ($_shell) is stale; run:" >&2
+        echo "  chsh -s $HOMEBREW_PREFIX/bin/${_shell##*/}" >&2
+    fi
+    unset _shell
+fi
+
+# =============================================================================
+# Aliases
+# =============================================================================
+alias cp="cp -v"
+alias dotfiles="cd $SANDBOX/dotfiles"
+alias downloads="cd $DOWNLOADS"
+alias evimrc="$EDITOR ~/.vim/vimrc"
+alias evopts="$EDITOR ~/.vim/options.vim"
+alias hl="rg --passthru"
+alias mv="mv -v"
+alias myip="ipconfig getifaddr en0 || ipconfig getifaddr en1"
+alias pip="python3 -m pip"
+alias py="python3"
+alias refresh="osascript -e 'tell application \"Safari\" to tell front document to set URL to (get URL)'"
+alias tmp="cd $DEVELOPER/tmp"
+alias today='python3 -m calendar $(date +"%Y %m")'
+alias update="brew update && brew upgrade"
+alias website="cd $SANDBOX/website"
+alias kamiki="cd $SANDBOX/kamiki"
+
+if ls --color=auto / > /dev/null 2>&1; then
+    alias ls="ls -gothAF --color=auto"    # Haha...
+else
+    alias ls="ls -gothAFG"
+fi
+
+# =============================================================================
+# Utility functions
+# =============================================================================
+
+# error: error [-e] [arg ...]
+#
+# Write an error message to stderr.
+#
+# This function writes the ARGs to stderr, with one space between them and a
+# newline at the end. Before the message, it writes the name of the script and
+# the name of the function or command that called it.
+#
+# Options:
+#     -e    show only the error message
+#
+# Exit Status:
+# The return code is always 1.
+error() {
+    local options
+    local OPTIND=1
+    local only=false
+    local this func
+
+    # shellcheck disable=SC2154
+    if [[ -n $ZSH_VERSION ]]; then
+        this="${funcfiletrace[1]%:*}"
+        func="${funcstack[2]}"
+    else
+        this="${BASH_SOURCE[1]}"
+        func="${FUNCNAME[1]}"
+    fi
+    this="${this##*/}"
+
+    while getopts ":e" options; do
+        case "$options" in
+            e) only=true ;;
+            *) printf "error: invalid option -- %s\n" "$OPTARG" >&2 \
+                && return 1 ;;
+        esac
+    done
+
+    shift $((OPTIND - 1))
+    local emsg="$*"
+
+    if $only; then
+        printf "%s\n" "$emsg" >&2
+    else
+        printf "%s: %s: %s\n" "$this" "$func" "$emsg" >&2
+    fi
+
+    return 1
+}
+
+# venvpath: venvpath [-h]
+#
+# Find the path to the nearest Python virtual environment.
+venvpath() {
+    local dir="$PWD"
+    local name
+    local names=("venv2" "env2" ".venv" "venv" "env")
+
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+        cat << 'EOF'
+venvpath: venvpath [-h]
+    Find the path to the nearest Python virtual environment.
+
+    This function starts in the current directory and goes up one level at a
+    time. At each level, it looks for a virtual environment directory (venv2,
+    env2, .venv, venv or env). It writes the absolute path of the first one
+    that it finds. If it finds none, it writes nothing.
+
+    Options:
+      -h        Show this help and exit
+
+    Exit Status:
+    Returns 0 if it finds a virtual environment and 1 if it does not.
+EOF
+        return 0
+    fi
+
+    while [[ -n "$dir" && "$dir" != "/" ]]; do
+        for name in "${names[@]}"; do
+            if [[ -f "$dir/$name/bin/activate" \
+                && -x "$dir/$name/bin/python3" ]]; then
+                echo "$dir/$name"
+                return 0
+            fi
+        done
+        dir="${dir%/*}"
+    done
+    return 1
+}
+
+# autovenv: autovenv [-h]
+#
+# Activate or deactivate a Python virtual environment automatically.
+autovenv() {
+    if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+        cat << 'EOF'
+autovenv: autovenv [-h]
+    Activate or deactivate a Python virtual environment automatically.
+
+    This function uses venvpath to find a virtual environment in the current
+    directory or above it. If it finds one and no environment is active, it
+    activates that one. If you go out of the directory of the environment, it
+    deactivates the environment. If you run deactivate, it does not activate
+    the environment again until you go out of the directory and come back.
+
+    It does not change an environment that you activated yourself. It clears
+    only an environment that it got from a parent process. That environment
+    is in $VIRTUAL_ENV, but it has no deactivate function. This occurs, for
+    example, in a Vim terminal.
+
+    The shell runs this function before each prompt. You do not need to run
+    it yourself.
+
+    Options:
+      -h        Show this help and exit
+
+    Exit Status:
+    Returns 0 always.
+EOF
+        return 0
+    fi
+
+    # NOTE. Do not use the name `path`. zsh connects it to `$PATH`.
+    local venv
+    venv="$(venvpath)"
+
+    if [[ -z "$ACTIVE_VENV" && -n "$VIRTUAL_ENV" ]] \
+        && ! type deactivate > /dev/null 2>&1; then
+        unset VIRTUAL_ENV
+    fi
+
+    if [[ -n "$ACTIVE_VENV" ]]; then
+        if [[ -z "$venv" || "$venv" != "$ACTIVE_VENV" ]]; then
+            deactivate 2> /dev/null
+            unset ACTIVE_VENV
+            unset AUTOVENV_SKIP
+        elif [[ -z "$VIRTUAL_ENV" ]]; then
+            AUTOVENV_SKIP="$ACTIVE_VENV"
+            unset ACTIVE_VENV
+            return 0
+        fi
+    fi
+
+    [[ -n "$AUTOVENV_SKIP" && "$venv" != "$AUTOVENV_SKIP" ]] \
+        && unset AUTOVENV_SKIP
+
+    if [[ -z "$VIRTUAL_ENV" && -n "$venv" \
+        && "$venv" != "${AUTOVENV_SKIP-}" ]]; then
+        source "$venv/bin/activate"
+        ACTIVE_VENV="$venv"
+    fi
+}
+
+# github: github [-hv] [-a application]
+#
+# Open the current git repository on GitHub.
+github() {
+    local browser="Safari"
+    local verbose=0
+    local url repo
+
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            -a|--application)
+                case "$2" in
+                    Safari|Microsoft\ Edge|Chrome) browser="$2" ;;
+                    *) error "unsupported browser -- $2" \
+                        "(choose: Safari, Microsoft Edge, Chrome)"
+                        return 1 ;;
+                esac
+                shift 2
+                ;;
+            -h|--help)
+                cat << 'EOF'
+github: github [-hv] [-a application]
+    Open the current git repository on GitHub.
+
+    This function makes sure that the current directory is in a git
+    repository. Then it opens the page of the repository in a browser.
+
+    It supports only repositories that GitHub hosts.
+
+    Options:
+      -a        Open the page in this browser
+      -h        Show this help and exit
+      -v        Show the URL and the browser before the page opens
+
+    The default browser is Safari. You can also use Microsoft Edge or Chrome.
+
+    Exit Status:
+    Returns 0 if the page opens. Returns 1 if the directory is not in a git
+    repository, if there is no origin remote or if GitHub does not host the
+    remote.
+EOF
+                return 0
+                ;;
+            -v|--verbose)
+                verbose=1
+                shift
+                ;;
+            *)
+                error "invalid option -- $1"
+                return 1
+                ;;
+        esac
+    done
+
+    git rev-parse --is-inside-work-tree > /dev/null 2>&1 \
+        || { error "not a git repository" ; return 1 ; }
+    url=$(git config --get remote.origin.url) \
+        || { error "no origin remote found" ; return 1 ; }
+    case "$url" in
+        git@github.com:*)     repo=${url#git@github.com:} ;;
+        https://github.com/*) repo=${url#https://github.com/} ;;
+        *)  error "repository is not hosted on GitHub" ; return 1 ;;
+    esac
+
+    url="https://github.com/${repo%.git}"
+    if [[ $verbose == 1 ]]; then
+        echo "opening $url on $browser"
+    fi
+    open -a "$browser" "$url"
+}
