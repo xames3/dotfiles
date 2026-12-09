@@ -53,7 +53,7 @@ fi
 # =============================================================================
 # Set environment variables
 # =============================================================================
-export PS1="\[\e[38;5;81m\]\W\[\e[0m\] \[\e[38;5;41m\]\$\[\e[0m\] "
+export PS1='\[\e[38;5;81m\]\W\[\e[0m\] \[\e[38;5;41m\]\$\[\e[0m\] '
 [[ "$PROMPT_COMMAND" != *autovenv* ]] && \
     export PROMPT_COMMAND="autovenv${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 declare -f update_terminal_cwd > /dev/null 2>&1 || update_terminal_cwd() { :; }

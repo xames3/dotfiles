@@ -38,7 +38,7 @@ fi
 # =============================================================================
 # Set environment variables
 # =============================================================================
-export PS1="%F{81}%1~%f %F{41}%#%f "
+export PS1="%F{81}%1~%f %F{41}%(!.#.$)%f "
 (( ${+functions[update_terminal_cwd]} )) || update_terminal_cwd() { :; }
 
 export HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
