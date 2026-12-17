@@ -4,11 +4,8 @@
 "
 " Author: Akshay Mestry <xa@mes3.dev>
 " Created on: 03 September, 2024
-" Last updated on: 15 December 2026
+" Last updated on: 17 December 2026
 "
-" This file contains colorscheme inspired by `Unokai`, which is similarly
-" inspired by `Monokai` theme.
-
 " -----------------------------------------------------------------------------
 " Colour hex & description
 " -----------------------------------------------------------------------------
@@ -40,21 +37,21 @@ let s:tgc = has('termguicolors') && &termguicolors
 
 let g:terminal_ansi_colors = [
    \ '#000000',
-   \ '#ef0058',
-   \ '#91da08',
-   \ '#d8cf54',
-   \ '#3879ef',
-   \ '#985df2',
-   \ '#50cadd',
-   \ '#eeeede',
-   \ '#606060',
-   \ '#f4216a',
-   \ '#9fdc19',
-   \ '#ded466',
+   \ '#f93e7d',
+   \ '#3db16e',
+   \ '#e5da79',
    \ '#5e92f2',
-   \ '#a878f2',
-   \ '#5dd1e0',
-   \ '#efefe2',
+   \ '#aa79f5',
+   \ '#5ed3e4',
+   \ '#f1f1e4',
+   \ '#606060',
+   \ '#f93e7d',
+   \ '#3db16e',
+   \ '#e5da79',
+   \ '#5e92f2',
+   \ '#b891f5',
+   \ '#6cd9e6',
+   \ '#f2f2e8',
    \ ]
 
 hi!  link  CursorLineFold           FoldColumn
@@ -80,101 +77,115 @@ hi!  link  AuthorDetails            Function
 hi!  link  CodeAnnotations          Title
 hi!  link  LongLineColor            Title
 
-hi  Normal                    guifg=#ffffff  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=16    cterm=NONE          term=NONE
-hi  Added                     guifg=#5fd75f  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=77    ctermbg=NONE  cterm=NONE          term=NONE
-hi  Changed                   guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE  cterm=NONE          term=NONE
+hi  Normal                    guifg=#ffffff  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=231   ctermbg=NONE  cterm=NONE          term=NONE
+hi  Added                     guifg=#3db16e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=71    ctermbg=NONE  cterm=NONE          term=NONE
+hi  Changed                   guifg=#53a5b5  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=73    ctermbg=NONE  cterm=NONE          term=NONE
 hi  Character                 guifg=#ae81ff  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=141   ctermbg=NONE  cterm=NONE          term=NONE
 hi  ColorColumn               guifg=NONE     guibg=#272727  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=235   cterm=NONE          term=reverse
-hi  Comment                   guifg=#928374  guibg=NONE     guisp=NONE     gui=italic              ctermfg=244   ctermbg=NONE  cterm=italic            term=NONE
+hi  ColorColumnLine           guifg=#272727  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=235   ctermbg=NONE  cterm=NONE          term=NONE
+hi  Comment                   guifg=#928374  guibg=NONE     guisp=NONE     gui=italic        ctermfg=244   ctermbg=NONE  cterm=italic        term=NONE
 hi  Conceal                   guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
 hi  Constant                  guifg=#ae81ff  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=141   ctermbg=NONE  cterm=NONE          term=NONE
-hi  CurSearch                 guifg=#cc4f51  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=167   ctermbg=16    cterm=reverse       term=reverse
-hi  CursorColumn              guifg=NONE     guibg=#3a392f  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=237   cterm=NONE          term=NONE
-hi  CursorLine                guifg=NONE     guibg=#3a392f  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=237   cterm=NONE          term=underline
-hi  CursorLineNr              guifg=#dadada  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=253   ctermbg=NONE  cterm=NONE          term=NONE
+hi  CurSearch                 guifg=#00fdff  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=51    ctermbg=16    cterm=reverse       term=reverse
+hi  CursorColumn              guifg=NONE     guibg=#272727  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=235   cterm=NONE          term=NONE
+hi  CursorLine                guifg=NONE     guibg=#272727  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=235   cterm=NONE          term=underline
+hi  CursorLineNr              guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE   cterm=NONE          term=NONE
+hi  CursorChar                guifg=#000000  guibg=#efa813  guisp=NONE     gui=NONE          ctermfg=16    ctermbg=214   cterm=NONE          term=NONE
 hi  Debug                     guifg=#fe8019  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=208    ctermbg=NONE  cterm=NONE          term=NONE
-hi  DiffAdd                   guifg=#5faf5f  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=71    ctermbg=NONE  cterm=reverse       term=reverse
-hi  DiffChange                guifg=#5f87af  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=67    ctermbg=NONE  cterm=reverse       term=NONE
-hi  DiffDelete                guifg=#af5f5f  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=131   ctermbg=NONE  cterm=reverse       term=reverse
-hi  DiffText                  guifg=#af87af  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=139   ctermbg=NONE  cterm=reverse       term=reverse
+hi  DiffAdd                   guifg=#3db16e  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=71    ctermbg=NONE  cterm=reverse       term=reverse
+hi  DiffChange                guifg=#53a5b5  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=73    ctermbg=NONE  cterm=reverse       term=NONE
+hi  DiffDelete                guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=167   ctermbg=NONE  cterm=reverse       term=reverse
+hi  DiffText                  guifg=#ae81ff  guibg=NONE     guisp=NONE     gui=reverse       ctermfg=141   ctermbg=NONE  cterm=reverse       term=reverse
 hi  Directory                 guifg=#51aebe  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=73   ctermbg=NONE  cterm=NONE          term=NONE
 hi  EndOfBuffer               guifg=#e5ab3f  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=179   ctermbg=NONE  cterm=NONE          term=NONE
 hi  Error                     guifg=#cc4f51  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=167   ctermbg=16    cterm=reverse       term=NONE,reverse
 hi  ErrorMsg                  guifg=#cc4f51  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=167   ctermbg=16    cterm=reverse       term=NONE,reverse
 hi  FoldColumn                guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
 hi  Folded                    guifg=#272727  guibg=#606060  guisp=NONE     gui=NONE          ctermfg=235   ctermbg=59   cterm=NONE          term=NONE
-hi  Function                  guifg=#61afef  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=75   ctermbg=NONE  cterm=NONE          term=NONE
+hi  Function                  guifg=#3db16e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=71   ctermbg=NONE  cterm=NONE          term=NONE
+hi  GitSignAdd                guifg=#3db16e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=71   ctermbg=NONE  cterm=NONE          term=NONE
+hi  GitSignChange             guifg=#efa813  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=214  ctermbg=NONE  cterm=NONE          term=NONE
+hi  GitSignDelete             guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167  ctermbg=NONE  cterm=NONE          term=NONE
 hi  Identifier                guifg=#83a598  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=108    ctermbg=NONE  cterm=NONE          term=NONE
 hi  Ignore                    guifg=NONE     guibg=NONE     guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=NONE  cterm=NONE          term=NONE
 hi  IncSearch                 guifg=#cc4f51  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=167   ctermbg=16    cterm=reverse       term=NONE,reverse,underline
-hi  LineNr                    guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
-hi  LineNrAbove               guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
-hi  LineNrBelow               guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
+hi  LineNr                    guifg=#606060  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=59    ctermbg=NONE  cterm=NONE          term=NONE
+hi  LineNrAbove               guifg=#606060  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=59    ctermbg=NONE  cterm=NONE          term=NONE
+hi  LineNrBelow               guifg=#606060  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=59    ctermbg=NONE  cterm=NONE          term=NONE
+hi  VisualLineNr              guifg=#606060  guibg=#272727  guisp=NONE     gui=NONE          ctermfg=59    ctermbg=235   cterm=NONE          term=NONE
 hi  MatchParen                guifg=#fd971f  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=208   ctermbg=NONE  cterm=NONE          term=NONE,underline
-hi  ModeMsg                   guifg=NONE     guibg=NONE     guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=NONE  cterm=NONE          term=NONE
-hi  MoreMsg                   guifg=#81af24  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=106   ctermbg=NONE  cterm=NONE          term=NONE
+hi  ModeMsg                   guifg=#efa813  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=214   ctermbg=NONE  cterm=NONE          term=NONE
+hi  MoreMsg                   guifg=#3db16e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=71    ctermbg=NONE  cterm=NONE          term=NONE
 hi  NonText                   guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
-hi  Pmenu                     guifg=NONE     guibg=#272727  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=235   cterm=NONE          term=reverse
-hi  PmenuExtra                guifg=#272727  guibg=#3a392f  guisp=NONE     gui=NONE          ctermfg=235   ctermbg=237   cterm=NONE          term=NONE
-hi  PmenuExtraSel             guifg=#272727  guibg=#8a8a8a  guisp=NONE     gui=NONE          ctermfg=235   ctermbg=245   cterm=NONE          term=NONE
-hi  PmenuKind                 guifg=#80beb5  guibg=#3a392f  guisp=NONE     gui=NONE          ctermfg=109    ctermbg=237   cterm=NONE          term=NONE
-hi  PmenuKindSel              guifg=#80beb5  guibg=#8a8a8a  guisp=NONE     gui=NONE          ctermfg=109    ctermbg=245   cterm=NONE          term=NONE
-hi  PmenuMatch                guifg=#cc4f51  guibg=#3a392f  guisp=NONE     gui=NONE          ctermfg=167   ctermbg=237   cterm=NONE          term=NONE
-hi  PmenuMatchSel             guifg=#cc4f51  guibg=#8a8a8a  guisp=NONE     gui=NONE          ctermfg=167   ctermbg=245   cterm=NONE          term=NONE
+hi  Pmenu                     guifg=#ffffff  guibg=#111111  guisp=NONE     gui=italic        ctermfg=231   ctermbg=233   cterm=italic        term=reverse
+hi  PmenuExtra                guifg=#8a8a8a  guibg=#111111  guisp=NONE     gui=NONE          ctermfg=245   ctermbg=233   cterm=NONE          term=NONE
+hi  PmenuExtraSel             guifg=#8a8a8a  guibg=#272727  guisp=NONE     gui=NONE          ctermfg=245   ctermbg=235   cterm=NONE          term=NONE
+hi  PmenuKind                 guifg=#80beb5  guibg=#111111  guisp=NONE     gui=NONE          ctermfg=109    ctermbg=233   cterm=NONE          term=NONE
+hi  PmenuKindSel              guifg=#80beb5  guibg=#272727  guisp=NONE     gui=NONE          ctermfg=109    ctermbg=235   cterm=NONE          term=NONE
+hi  PmenuMatch                guifg=#cc4f51  guibg=#111111  guisp=NONE     gui=italic        ctermfg=167   ctermbg=233   cterm=italic        term=NONE
+hi  PmenuMatchSel             guifg=#0433ff  guibg=NONE     guisp=NONE     gui=italic        ctermfg=27    ctermbg=NONE  cterm=italic        term=NONE
 hi  PmenuSbar                 guifg=NONE     guibg=NONE     guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=NONE  cterm=NONE          term=reverse
-hi  PmenuSel                  guifg=NONE     guibg=#8a8a8a  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=245   cterm=NONE          term=NONE
+hi  PmenuSel                  guifg=#ffffff  guibg=#008cb4  guisp=NONE     gui=italic        ctermfg=231   ctermbg=31    cterm=italic        term=NONE
 hi  PmenuThumb                guifg=NONE     guibg=#606060  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=59   cterm=NONE          term=NONE
-hi  PreProc                   guifg=#8ec07c  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=108   ctermbg=NONE  cterm=NONE          term=NONE
+hi  PreProc                   guifg=#606060  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=59    ctermbg=NONE  cterm=NONE          term=NONE
 hi  Question                  guifg=#fbeb7e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=222   ctermbg=NONE  cterm=NONE          term=standout
-hi  QuickFixLine              guifg=#000000  guibg=#51aebe  guisp=NONE     gui=NONE          ctermfg=233   ctermbg=73   cterm=NONE          term=NONE
-hi  Removed                   guifg=#d75f5f  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE  cterm=NONE          term=NONE
+hi  QuickFixLine              guifg=#000000  guibg=#51aebe  guisp=NONE     gui=NONE          ctermfg=16    ctermbg=73   cterm=NONE          term=NONE
+hi  Removed                   guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE  cterm=NONE          term=NONE
 hi  Search                    guifg=#53a5b5  guibg=#000000  guisp=NONE     gui=reverse       ctermfg=73    ctermbg=16    cterm=reverse       term=reverse
 hi  SignColumn                guifg=NONE     guibg=NONE     guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=NONE  cterm=NONE          term=reverse
-hi  Special                   guifg=#fe8019  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=208    ctermbg=NONE  cterm=NONE          term=NONE
+hi  Special                   guifg=#a682f0  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=141    ctermbg=NONE  cterm=NONE          term=NONE
 hi  SpecialKey                guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
-hi  SpellBad                  guifg=NONE     guibg=NONE     guisp=#d75f5f  gui=undercurl     ctermfg=167   ctermbg=NONE  cterm=underline     term=underline
+hi  SpellBad                  guifg=NONE     guibg=NONE     guisp=#cc4f51  gui=undercurl     ctermfg=167   ctermbg=NONE  cterm=underline     term=underline
 hi  SpellCap                  guifg=NONE     guibg=NONE     guisp=#cc4f51  gui=undercurl     ctermfg=215   ctermbg=NONE  cterm=underline     term=underline
-hi  SpellLocal                guifg=NONE     guibg=NONE     guisp=#5fd75f  gui=undercurl     ctermfg=77    ctermbg=NONE  cterm=underline     term=underline
+hi  SpellLocal                guifg=NONE     guibg=NONE     guisp=#3db16e  gui=undercurl     ctermfg=71    ctermbg=NONE  cterm=underline     term=underline
 hi  SpellRare                 guifg=NONE     guibg=NONE     guisp=#fd5ff0  gui=undercurl     ctermfg=207   ctermbg=NONE  cterm=underline     term=underline
 hi  Statement                 guifg=#fb4934  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=203   ctermbg=NONE  cterm=NONE          term=NONE
-hi  StatusLine                guifg=#ffffff  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=16    cterm=NONE          term=NONE,reverse
+hi  StatusLine                guifg=#8a8a8a  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=245   ctermbg=16    cterm=NONE          term=NONE,reverse
 hi  StatusLineNC              guifg=#606060  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=59   ctermbg=16    cterm=NONE          term=NONE,underline
 hi  String                    guifg=#3db16e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=71   ctermbg=NONE  cterm=NONE          term=NONE
 hi  TabLine                   guifg=#606060  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=59   ctermbg=16    cterm=NONE          term=NONE,underline
 hi  TabLineFill               guifg=#ffffff  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=16    cterm=NONE          term=NONE
-hi  TabLineSel                guifg=#ffffff  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=16    cterm=NONE          term=NONE,reverse
-hi  Title                     guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=bold          ctermfg=167   ctermbg=NONE  cterm=bold          term=bold
-hi  TitleBar                  guifg=#dadada  guibg=#484943  guisp=NONE     gui=NONE          ctermfg=253   ctermbg=238   cterm=NONE          term=NONE
-hi  TitleBarNC                guifg=#272727  guibg=#383933  guisp=NONE     gui=NONE          ctermfg=235   ctermbg=237   cterm=NONE          term=NONE
+hi  TabLineSel                guifg=#cc4f51  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=167   ctermbg=16    cterm=NONE          term=NONE,reverse
+hi  Title                     guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE  cterm=NONE          term=NONE
+hi  TitleBar                  guifg=#dadada  guibg=#272727  guisp=NONE     gui=NONE          ctermfg=253   ctermbg=235   cterm=NONE          term=NONE
+hi  TitleBarNC                guifg=#606060  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=59    ctermbg=16    cterm=NONE          term=NONE
 hi  Todo                      guifg=#dadada  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=253   ctermbg=NONE  cterm=NONE          term=NONE,reverse
 hi  ToolbarButton             guifg=#606060  guibg=#ffffff  guisp=NONE     gui=NONE,reverse  ctermfg=59   ctermbg=231   cterm=NONE,reverse  term=NONE,reverse
 hi  ToolbarLine               guifg=NONE     guibg=NONE     guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=NONE  cterm=NONE          term=reverse
 hi  Type                      guifg=#fabd2f  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=214   ctermbg=NONE  cterm=NONE          term=NONE
 hi  Underlined                guifg=#83a598  guibg=NONE     guisp=NONE     gui=underline     ctermfg=108    ctermbg=NONE  cterm=underline     term=underline
 hi  VertSplit                 guifg=#606060  guibg=#000000  guisp=NONE     gui=NONE          ctermfg=59   ctermbg=16    cterm=NONE          term=NONE
-hi  Visual                    guifg=#ffffff  guibg=#272727  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=235   cterm=NONE          term=NONE,reverse
+hi  Visual                    guifg=NONE     guibg=#272727  guisp=NONE     gui=NONE          ctermfg=NONE  ctermbg=235   cterm=NONE          term=NONE,reverse
 hi  VisualNOS                 guifg=#ffffff  guibg=#80beb5  guisp=NONE     gui=NONE          ctermfg=231   ctermbg=109    cterm=NONE          term=NONE
 hi  WarningMsg                guifg=#cc4f51  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=167   ctermbg=NONE  cterm=NONE          term=standout
-hi  WildMenu                  guifg=#000000  guibg=#fbeb7e  guisp=NONE     gui=NONE          ctermfg=233   ctermbg=222   cterm=NONE          term=NONE
-hi  debugBreakpoint           guifg=#000000  guibg=#cc4f51  guisp=NONE     gui=NONE          ctermfg=233   ctermbg=167   cterm=NONE          term=NONE
-hi  debugPC                   guifg=#000000  guibg=#51aebe  guisp=NONE     gui=NONE          ctermfg=233   ctermbg=73    cterm=NONE          term=NONE
+hi  WildMenu                  guifg=#000000  guibg=#fbeb7e  guisp=NONE     gui=NONE          ctermfg=16    ctermbg=222   cterm=NONE          term=NONE
+hi  debugBreakpoint           guifg=#000000  guibg=#cc4f51  guisp=NONE     gui=NONE          ctermfg=16    ctermbg=167   cterm=NONE          term=NONE
+hi  debugPC                   guifg=#000000  guibg=#51aebe  guisp=NONE     gui=NONE          ctermfg=16    ctermbg=73    cterm=NONE          term=NONE
 hi  htmlBold                  guifg=#ffffff  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=231   ctermbg=NONE  cterm=NONE          term=NONE
 hi  htmlItalic                guifg=#ffffff  guibg=NONE     guisp=NONE     gui=italic        ctermfg=231   ctermbg=NONE  cterm=underline     term=underline
 
-hi  pythonDelimiter           guifg=#a89984  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=138   ctermbg=NONE  cterm=NONE          term=NONE
+hi  pythonDelimiter           guifg=#8a8a8a  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=245   ctermbg=NONE  cterm=NONE          term=NONE
 hi!  link  pythonAssign             PreProc
 hi!  link  pythonBuiltin            Special
-hi!  link  pythonBuiltinType        Type
-hi!  link  pythonClass              Type
-hi  pythonAttribute           guifg=#51aebe  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=73    ctermbg=NONE  cterm=NONE          term=NONE
-hi!  link  pythonDecorator          Type
-hi!  link  pythonDecoratorName      Type
+hi!  link  pythonBuiltinType        pythonType
+hi!  link  pythonClassName          Function
+hi!  link  pythonDunder             pythonAttribute
+hi!  link  pythonClass              Function
+hi  pythonAttribute           guifg=#00c7fc  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=45    ctermbg=NONE  cterm=NONE          term=NONE
+hi  pythonExceptions          guifg=#efa813  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=214   ctermbg=NONE  cterm=NONE          term=NONE
+hi  pythonSelf                guifg=#efa813  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=214   ctermbg=NONE  cterm=NONE          term=NONE
+hi  pythonString              guifg=#fecb3e  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=221   ctermbg=NONE  cterm=NONE          term=NONE
+hi  pythonType                guifg=#0296c7  guibg=NONE     guisp=NONE     gui=NONE          ctermfg=32    ctermbg=NONE  cterm=NONE          term=NONE
+hi!  link  pythonQuotes             pythonString
+hi!  link  pythonRawString          pythonString
+hi!  link  pythonDecorator          Function
+hi!  link  pythonDecoratorName      Function
 hi!  link  pythonFunction           Function
 hi!  link  pythonMatMul             PreProc
 hi!  link  pythonOperator           Statement
 
 if has('gui_running') || s:tgc
-  hi  Cursor   guifg=#000000  guibg=#dadada  guisp=NONE  gui=NONE  cterm=NONE
+  hi  Cursor   guifg=#000000  guibg=#ea9912  guisp=NONE  gui=NONE  cterm=NONE
   hi  lCursor  guifg=#000000  guibg=#5fff00  guisp=NONE  gui=NONE  cterm=NONE
 endif
 
@@ -194,7 +205,8 @@ if s:t_Co >= 16
   hi  CurSearch                 ctermfg=red          ctermbg=black        cterm=reverse
   hi  CursorColumn              ctermfg=black        ctermbg=darkyellow   cterm=NONE
   hi  CursorLine                ctermfg=NONE         ctermbg=NONE         cterm=underline
-  hi  CursorLineNr              ctermfg=white        ctermbg=NONE         cterm=NONE
+  hi  CursorLineNr              ctermfg=red          ctermbg=NONE         cterm=NONE
+  hi  CursorChar                ctermfg=black        ctermbg=darkyellow   cterm=NONE
   hi  Debug                     ctermfg=darkcyan     ctermbg=NONE         cterm=NONE
   hi  DiffAdd                   ctermfg=darkgreen    ctermbg=NONE         cterm=reverse
   hi  DiffChange                ctermfg=darkblue     ctermbg=NONE         cterm=reverse
@@ -246,7 +258,7 @@ if s:t_Co >= 16
   hi  TabLine                   ctermfg=black        ctermbg=darkgray     cterm=NONE
   hi  TabLineFill               ctermfg=black        ctermbg=darkgray     cterm=NONE
   hi  TabLineSel                ctermfg=black        ctermbg=gray         cterm=NONE
-  hi  Title                     ctermfg=red          ctermbg=NONE         cterm=bold
+  hi  Title                     ctermfg=red          ctermbg=NONE         cterm=NONE
   hi  TitleBar                  ctermfg=white        ctermbg=black        cterm=NONE
   hi  TitleBarNC                ctermfg=gray         ctermbg=black        cterm=NONE
   hi  Todo                      ctermfg=white        ctermbg=NONE         cterm=NONE
@@ -278,7 +290,8 @@ if s:t_Co >= 8
   hi  CurSearch                 ctermfg=black        ctermbg=darkyellow  cterm=NONE
   hi  CursorColumn              ctermfg=black        ctermbg=darkyellow  cterm=NONE
   hi  CursorLine                ctermfg=NONE         ctermbg=NONE        cterm=underline
-  hi  CursorLineNr              ctermfg=darkyellow   ctermbg=NONE        cterm=NONE
+  hi  CursorLineNr              ctermfg=darkred      ctermbg=NONE        cterm=NONE
+  hi  CursorChar                ctermfg=black        ctermbg=darkyellow  cterm=NONE
   hi  Debug                     ctermfg=darkcyan     ctermbg=NONE        cterm=NONE
   hi  DiffAdd                   ctermfg=darkgreen    ctermbg=NONE        cterm=reverse
   hi  DiffChange                ctermfg=darkblue     ctermbg=NONE        cterm=reverse
@@ -330,7 +343,7 @@ if s:t_Co >= 8
   hi  TabLine                   ctermfg=black        ctermbg=gray        cterm=NONE
   hi  TabLineFill               ctermfg=gray         ctermbg=gray        cterm=NONE
   hi  TabLineSel                ctermfg=black        ctermbg=gray        cterm=NONE
-  hi  Title                     ctermfg=darkred      ctermbg=NONE        cterm=bold
+  hi  Title                     ctermfg=darkred      ctermbg=NONE        cterm=NONE
   hi  TitleBar                  ctermfg=white        ctermbg=black       cterm=NONE
   hi  TitleBarNC                ctermfg=gray         ctermbg=black       cterm=NONE
   hi  Todo                      ctermfg=gray         ctermbg=NONE        cterm=NONE
