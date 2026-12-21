@@ -415,3 +415,55 @@ EOF
     printf '%s\n' "$items" > "$file" || return 1
     echo "Updated!"
 }
+
+# table: table [-h] [file]
+#
+# Show the items of a project board export as a table.
+table() {
+    local file root
+
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            -h|--help)
+                cat << 'EOF'
+table: table [-h] [file]
+    Show the items of a project board export as a table.
+
+    This function reads a JSON export of gh project item-list and shows
+    the number, the title and the status of each item in columns. If FILE
+    is not given, it reads archive/tasks/00-project/board.json in the root
+    of the current git repository.
+
+    Options:
+      -h        Show this help and exit
+
+    Exit Status:
+    Returns 0 if the table shows. Returns 1 if an option is not valid, if
+    there is more than one file, if the directory is not in a git
+    repository or if the file cannot be read.
+EOF
+                return 0
+                ;;
+            -*)
+                error "invalid option -- $1"
+                return 1
+                ;;
+            *)
+                [[ -z $file ]] || { error "too many files -- $1" ; return 1 ; }
+                file="$1"
+                shift
+                ;;
+        esac
+    done
+
+    if [[ -z $file ]]; then
+        root=$(git rev-parse --show-toplevel 2> /dev/null) \
+            || { error "not a git repository" ; return 1 ; }
+        file="$root/archive/tasks/00-project/board.json"
+    fi
+    [[ -r $file ]] || { error "cannot read file -- $file" ; return 1 ; }
+
+    jq -r '["NUMBER", "TITLE", "STATUS"],
+        (.items[] | [.content.number, .title, .status]) | @tsv' "$file" \
+        | column -t -s $'\t'
+}
