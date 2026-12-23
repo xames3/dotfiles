@@ -2,7 +2,7 @@
 #
 # Author: Akshay Mestry <xa@mes3.dev>
 # Created on: 25 January 2018
-# Last updated on: 20 December 2026
+# Last updated on: 22 December 2026
 #
 # This file contains what bash and zsh share, in syntax that both understand.
 # The environment is set for all shells, the rest only for interactive ones.
@@ -406,7 +406,7 @@ EOF
 
     file="$root/archive/tasks/00-project/board.json"
     items=$(gh project item-list 1 --owner "@me" \
-        --query "repo:${repo%.git} is:issue is:open -status:Done" \
+        --query "repo:${repo%.git} is:issue,pr,draft -status:Done" \
         --format "$output" \
         --limit "$limit") || { error "gh failed" ; return 1 ; }
 
@@ -463,7 +463,7 @@ EOF
     fi
     [[ -r $file ]] || { error "cannot read file -- $file" ; return 1 ; }
 
-    jq -r '["NUMBER", "TITLE", "STATUS"],
-        (.items[] | [.content.number, .title, .status]) | @tsv' "$file" \
+    jq -r '["TYPE", "NUMBER", "TITLE", "STATUS"],
+        (.items[] | [.content.type, .content.number, .title, .status]) | @tsv' "$file" \
         | column -t -s $'\t'
 }
