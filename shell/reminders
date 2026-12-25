@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+#
+# Author: Akshay Mestry <xa@mes3.dev>
+# Created on: 24 December 2026
+# Last updated on: 24 December 2026
+#
+# Show the items of a list in the macOS menu bar, one at a time. It uses
+# only osascript and the Cocoa classes of macOS.
+
+list="$(dirname -- "${BASH_SOURCE[0]:-$0}")/reminders.txt"
+
+# reminders: reminders [-h] [-i interval] [-l] [file | item ...]
+#
+# Show the items of a list in the menu bar, one at a time.
+reminders() {
+    local seconds=1800
+    local loop=false
+    local file line
+    local -a args items
+
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            -i | --interval)
+                seconds=${2%[ms]}
+                case "$seconds" in
+                    '' | 0* | *[!0-9]*)
+                        echo "reminders: invalid interval -- $2" >&2
+                        return 1
+                        ;;
+                esac
+                [[ $2 == *m ]] && seconds=$((seconds * 60))
+                shift 2
+                ;;
+            -l | --loop)
+                loop=true
+                shift
+                ;;
+            -h | --help)
+                cat << 'EOF'
+reminders: reminders [-h] [-i interval] [-l] [file | item ...]
+    Show the items of a list in the menu bar, one at a time.
+
+    This script shows the first item of a list in the macOS menu bar.
+    After each interval, it shows the next item. After the last item, it
+    quits. Empty items are skipped. Click the text and select "Quit" to
+    stop it.
+
+    If the only argument is a file, its lines are the items. If it's -,
+    the lines of standard input are the items. If not, the arguments are
+    the items. With no argument, it reads standard input if it isn't a
+    terminal. If not, it reads the file reminders.txt next to this
+    script.
+
+    Options:
+      -h        Show this help and exit
+      -i        Show each item for this interval (default: 30m)
+      -l        Start again at the first item after the last item
+
+    The interval is a number of seconds (90 or 90s) or minutes (30m).
+
+    Exit Status:
+    Returns 0 after the last item or "Quit". Returns 1 if an option isn't
+    valid, if the file can't be read, if there's no text or if the system
+    isn't macOS.
+EOF
+                return 0
+                ;;
+            '' | - | [!-]*)
+                args+=("$1")
+                shift
+                ;;
+            *)
+                echo "reminders: invalid option -- $1" >&2
+                return 1
+                ;;
+        esac
+    done
+
+    if [[ "${#args[@]}" -eq 0 ]]; then
+        if [[ -t 0 ]]; then
+            file="$list"
+        else
+            file="-"
+        fi
+    elif [[ "${#args[@]}" -eq 1 && (${args[*]} == - || -e ${args[*]}) ]]; then
+        file="${args[*]}"
+    fi
+    if [[ -n $file ]]; then
+        [[ $file == - ]] && file=/dev/stdin
+        if [[ ! -r $file || -d $file ]]; then
+            echo "reminders: can't read file -- $file" >&2
+            return 1
+        fi
+        args=()
+        while IFS= read -r line || [[ -n $line ]]; do
+            args+=("$line")
+        done < "$file"
+    fi
+    for line in "${args[@]}"; do
+        [[ $line == *[![:space:]]* ]] && items+=("$line")
+    done
+    if [[ "${#items[@]}" -eq 0 ]]; then
+        echo "reminders: no text to show${file:+ -- $file}" >&2
+        return 1
+    fi
+    if [[ $OSTYPE != darwin* ]]; then
+        echo "reminders: needs macOS" >&2
+        return 1
+    fi
+
+    osascript -l JavaScript -e '
+ObjC.import("Cocoa");
+
+function run(argv) {
+    const seconds = Number(argv[0]);
+    const loop = argv[1] === "true";
+    const items = argv.slice(2);
+    const app = $.NSApplication.sharedApplication;
+    const status = $.NSStatusBar.systemStatusBar.statusItemWithLength(
+        $.NSVariableStatusItemLength);
+    const menu = $.NSMenu.alloc.init;
+    let index = 0;
+
+    function next() {
+        if (index === items.length) {
+            if (!loop) {
+                app.terminate(null);
+                return;
+            }
+            index = 0;
+        }
+        status.button.title = items[index];
+        index += 1;
+    }
+
+    ObjC.registerSubclass({
+        name: "Rotator",
+        methods: {"next:": {types: ["void", ["id"]], implementation: next}}
+    });
+    menu.addItemWithTitleActionKeyEquivalent("Quit", "terminate:", "q");
+    status.menu = menu;
+    next();
+    $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(
+        seconds, $.Rotator.alloc.init, "next:", null, true);
+    app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
+    app.run;
+}' "$seconds" "$loop" "${items[@]}" > /dev/null
+}
+
+reminders "$@"
