@@ -1,0 +1,13 @@
+# macOS's mess
+.DS_Store
+
+# Vim's mess
+.netrwhist
+
+# Python's mess
+.venv/
+
+# Project's mess
+archive/
+shell/pyenv.*
+shell/reminders.txt
