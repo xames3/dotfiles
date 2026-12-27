@@ -4,7 +4,7 @@
 "
 " Author: Akshay Mestry <xa@mes3.dev>
 " Created on: 03 September, 2024
-" Last updated on: 17 December 2026
+" Last updated on: 27 December 2026
 "
 " -----------------------------------------------------------------------------
 " Colour hex & description
@@ -185,7 +185,7 @@ hi!  link  pythonMatMul             PreProc
 hi!  link  pythonOperator           Statement
 
 if has('gui_running') || s:tgc
-  hi  Cursor   guifg=#000000  guibg=#ea9912  guisp=NONE  gui=NONE  cterm=NONE
+  hi  Cursor   guifg=#000000  guibg=#efa813  guisp=NONE  gui=NONE  cterm=NONE
   hi  lCursor  guifg=#000000  guibg=#5fff00  guisp=NONE  gui=NONE  cterm=NONE
 endif
 
