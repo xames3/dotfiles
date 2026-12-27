@@ -2,7 +2,7 @@
 #
 # Author: Akshay Mestry <xa@mes3.dev>
 # Created on: 25 January 2018
-# Last updated on: 22 December 2026
+# Last updated on: 26 December 2026
 #
 # This file contains what bash and zsh share, in syntax that both understand.
 # The environment is set for all shells, the rest only for interactive ones.
@@ -83,22 +83,25 @@ fi
 # =============================================================================
 # Aliases
 # =============================================================================
+alias cdc=cd
+alias dc=cd
 alias cp="cp -v"
 alias dotfiles="cd $SANDBOX/dotfiles"
 alias downloads="cd $DOWNLOADS"
 alias evimrc="$EDITOR ~/.vim/vimrc"
 alias evopts="$EDITOR ~/.vim/options.vim"
-alias hl="rg --passthru"
 alias mv="mv -v"
-alias myip="ipconfig getifaddr en0 || ipconfig getifaddr en1"
+alias ip="ipconfig getifaddr en0 || ipconfig getifaddr en1"
 alias pip="python3 -m pip"
 alias py="python3"
-alias refresh="osascript -e 'tell application \"Safari\" to tell front document to set URL to (get URL)'"
 alias tmp="cd $DEVELOPER/tmp"
 alias today='python3 -m calendar $(date +"%Y %m")'
-alias update="brew update && brew upgrade"
+alias upgrade="brew update && brew upgrade"
 alias website="cd $SANDBOX/website"
 alias kamiki="cd $SANDBOX/kamiki"
+alias update="board && table && table | pbcopy"
+alias udpate=update
+alias virtualvenv="py -m venv"
 
 if ls --color=auto / > /dev/null 2>&1; then
     alias ls="ls -gothAF --color=auto"    # Haha...
@@ -367,8 +370,8 @@ board: board [-h] [-n number] [-o format]
     This function makes sure that the current directory is in a git
     repository that GitHub hosts. Then it gets the open issues of this
     repository that are not done from project board 1 with gh. It writes
-    them to archive/tasks/00-project/board.json in the root of the
-    repository. If the file or its directory is missing, it makes them.
+    them to archive/tasks/board.json in the root of the repository. If
+    the file or its directory is missing, it makes them.
 
     If the items are different from the file, it replaces the file and
     shows "updated". If they are the same or if gh fails, the file stays.
@@ -404,7 +407,7 @@ EOF
         *)  error "repository is not hosted on GitHub" ; return 1 ;;
     esac
 
-    file="$root/archive/tasks/00-project/board.json"
+    file="$root/archive/tasks/board.json"
     items=$(gh project item-list 1 --owner "@me" \
         --query "repo:${repo%.git} is:issue,pr,draft -status:Done" \
         --format "$output" \
@@ -420,7 +423,7 @@ EOF
 #
 # Show the items of a project board export as a table.
 table() {
-    local file root
+    local file root tty=0
 
     while [[ "$#" -gt 0 ]]; do
         case "$1" in
@@ -431,8 +434,10 @@ table: table [-h] [file]
 
     This function reads a JSON export of gh project item-list and shows
     the number, the title and the status of each item in columns. If FILE
-    is not given, it reads archive/tasks/00-project/board.json in the root
+    is not given, it reads archive/tasks/board.json in the root
     of the current git repository.
+
+    If the output is a terminal, table shows the status in colour.
 
     Options:
       -h        Show this help and exit
@@ -459,11 +464,18 @@ EOF
     if [[ -z $file ]]; then
         root=$(git rev-parse --show-toplevel 2> /dev/null) \
             || { error "not a git repository" ; return 1 ; }
-        file="$root/archive/tasks/00-project/board.json"
+        file="$root/archive/tasks/board.json"
     fi
     [[ -r $file ]] || { error "cannot read file -- $file" ; return 1 ; }
 
-    jq -r '["TYPE", "NUMBER", "TITLE", "STATUS"],
-        (.items[] | [.content.type, .content.number, .title, .status]) | @tsv' "$file" \
+    [[ -t 1 ]] && tty=1
+    jq -r --argjson tty "$tty" '
+        {"Backlog": "38;5;1", "Todo": "38;5;8", "In Progress": "38;5;34",
+            "In Review and Under Testing": "38;5;214"} as $codes
+        | ["TYPE", "NUMBER", "TITLE", "STATUS"],
+        (.items[] | [.content.type, .content.number, .title,
+            (if $tty == 1 and $codes[.status // ""]
+                then "\u001b[\($codes[.status])m\(.status)\u001b[0m"
+                else .status end)]) | @tsv' "$file" \
         | column -t -s $'\t'
 }
