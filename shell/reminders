@@ -2,24 +2,40 @@
 #
 # Author: Akshay Mestry <xa@mes3.dev>
 # Created on: 24 December 2026
-# Last updated on: 24 December 2026
+# Last updated on: 27 December 2026
 #
 # Show the items of a list in the macOS menu bar, one at a time. It uses
 # only osascript and the Cocoa classes of macOS.
 
-list="$(dirname -- "${BASH_SOURCE[0]:-$0}")/reminders.txt"
+self="${BASH_SOURCE[0]:-$0}"
+list="$(dirname -- "$self")/reminders.txt"
 
-# reminders: reminders [-h] [-i interval] [-l] [file | item ...]
+# reminders: reminders [-h] [-d] [-e] [-f] [-i interval] [-l] [file | item ...]
 #
 # Show the items of a list in the menu bar, one at a time.
 reminders() {
     local seconds=1800
     local loop=false
-    local file line
-    local -a args items
+    local count="$#"
+    local label=dev.mes3.xa.reminders
+    local agent="$HOME/Library/LaunchAgents/$label.plist"
+    local action file line jxa strings
+    local -a actions args items options
 
     while [[ "$#" -gt 0 ]]; do
         case "$1" in
+            -d | --disable)
+                actions+=(disable)
+                shift
+                ;;
+            -e | --enable)
+                actions+=(enable)
+                shift
+                ;;
+            -f | --foreground)
+                actions+=(foreground)
+                shift
+                ;;
             -i | --interval)
                 seconds=${2%[ms]}
                 case "$seconds" in
@@ -37,13 +53,13 @@ reminders() {
                 ;;
             -h | --help)
                 cat << 'EOF'
-reminders: reminders [-h] [-i interval] [-l] [file | item ...]
+reminders: reminders [-h] [-d] [-e] [-f] [-i interval] [-l] [file | item ...]
     Show the items of a list in the menu bar, one at a time.
 
-    This script shows the first item of a list in the macOS menu bar.
-    After each interval, it shows the next item. After the last item, it
-    quits. Empty items are skipped. Click the text and select "Quit" to
-    stop it.
+    This script shows the first item of a list in the macOS menu bar and
+    returns to the prompt. After each interval, it shows the next item.
+    After the last item, it quits. Empty items are skipped. Click the text
+    and select "Quit" to stop it.
 
     If the only argument is a file, its lines are the items. If it's -,
     the lines of standard input are the items. If not, the arguments are
@@ -51,17 +67,27 @@ reminders: reminders [-h] [-i interval] [-l] [file | item ...]
     terminal. If not, it reads the file reminders.txt next to this
     script.
 
+    With -e, a launchd agent in ~/Library/LaunchAgents starts it at each
+    login with the other options and the list. It keeps the path of the
+    file, or the items, so -e doesn't read standard input. launchd starts
+    it again only if it fails. If the file is gone, launchd tries again
+    until it's back or until reminders -d.
+
     Options:
       -h        Show this help and exit
+      -d        Stop the launchd agent and remove it
+      -e        Start it now and at each login with launchd
+      -f        Stay in the foreground until the last item or "Quit"
       -i        Show each item for this interval (default: 30m)
       -l        Start again at the first item after the last item
 
     The interval is a number of seconds (90 or 90s) or minutes (30m).
+    Use only one of -d, -e and -f. -d takes no other arguments.
 
     Exit Status:
-    Returns 0 after the last item or "Quit". Returns 1 if an option isn't
-    valid, if the file can't be read, if there's no text or if the system
-    isn't macOS.
+    Returns 0 if it starts, or with -f after the last item or "Quit".
+    Returns 1 if an option isn't valid, if the file can't be read, if
+    there's no text or if the system isn't macOS.
 EOF
                 return 0
                 ;;
@@ -76,39 +102,110 @@ EOF
         esac
     done
 
-    if [[ "${#args[@]}" -eq 0 ]]; then
-        if [[ -t 0 ]]; then
-            file="$list"
-        else
-            file="-"
-        fi
-    elif [[ "${#args[@]}" -eq 1 && (${args[*]} == - || -e ${args[*]}) ]]; then
-        file="${args[*]}"
+    action="${actions[0]:-run}"
+    if [[ "${#actions[@]}" -gt 1 ]]; then
+        echo "reminders: use only one of -d, -e and -f" >&2
+        return 1
     fi
-    if [[ -n $file ]]; then
-        [[ $file == - ]] && file=/dev/stdin
-        if [[ ! -r $file || -d $file ]]; then
-            echo "reminders: can't read file -- $file" >&2
+    if [[ $action == disable && $count -gt 1 ]]; then
+        echo "reminders: -d takes no other arguments" >&2
+        return 1
+    fi
+
+    if [[ $action != disable ]]; then
+        if [[ "${#args[@]}" -eq 0 ]]; then
+            if [[ -t 0 || $action == enable ]]; then
+                file="$list"
+            else
+                file="-"
+            fi
+        elif [[ "${#args[@]}" -eq 1 ]]; then
+            [[ ${args[*]} == - || -e ${args[*]} ]] && file="${args[*]}"
+        fi
+        if [[ $action == enable && $file == - ]]; then
+            echo "reminders: -e needs a file or items" >&2
             return 1
         fi
-        args=()
-        while IFS= read -r line || [[ -n $line ]]; do
-            args+=("$line")
-        done < "$file"
-    fi
-    for line in "${args[@]}"; do
-        [[ $line == *[![:space:]]* ]] && items+=("$line")
-    done
-    if [[ "${#items[@]}" -eq 0 ]]; then
-        echo "reminders: no text to show${file:+ -- $file}" >&2
-        return 1
+        if [[ -n $file ]]; then
+            [[ $file == - ]] && file=/dev/stdin
+            if [[ ! -r $file || -d $file ]]; then
+                echo "reminders: can't read file -- $file" >&2
+                return 1
+            fi
+            args=()
+            while IFS= read -r line || [[ -n $line ]]; do
+                args+=("$line")
+            done < "$file"
+        fi
+        for line in "${args[@]}"; do
+            [[ $line == *[![:space:]]* ]] && items+=("$line")
+        done
+        if [[ "${#items[@]}" -eq 0 ]]; then
+            echo "reminders: no text to show${file:+ -- $file}" >&2
+            return 1
+        fi
     fi
     if [[ $OSTYPE != darwin* ]]; then
         echo "reminders: needs macOS" >&2
         return 1
     fi
 
-    osascript -l JavaScript -e '
+    case "$action" in
+        disable)
+            launchctl bootout "gui/$UID/$label" 2> /dev/null
+            rm -f -- "$agent"
+            return 0
+            ;;
+        enable)
+            [[ $self == /* ]] || self="$PWD/$self"
+            options=("$self" -f -i "$seconds")
+            [[ $loop == true ]] && options+=(-l)
+            if [[ -n $file ]]; then
+                [[ $file == /* ]] || file="$PWD/$file"
+                options+=("$file")
+            else
+                options+=("${items[@]}")
+            fi
+            for line in "${options[@]}"; do
+                line=${line//'&'/'&amp;'}
+                line=${line//'<'/'&lt;'}
+                line=${line//'>'/'&gt;'}
+                strings+="        <string>$line</string>"$'\n'
+            done
+            mkdir -p -- "$(dirname -- "$agent")" || return 1
+            cat > "$agent" << EOF || return 1
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>$label</string>
+    <key>ProgramArguments</key>
+    <array>
+$strings    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/bin:}/usr/bin:/bin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+</dict>
+</plist>
+EOF
+            launchctl bootout "gui/$UID/$label" 2> /dev/null
+            launchctl bootstrap "gui/$UID" "$agent"
+            return
+            ;;
+    esac
+
+    jxa='
 ObjC.import("Cocoa");
 
 function run(argv) {
@@ -144,7 +241,14 @@ function run(argv) {
         seconds, $.Rotator.alloc.init, "next:", null, true);
     app.setActivationPolicy($.NSApplicationActivationPolicyAccessory);
     app.run;
-}' "$seconds" "$loop" "${items[@]}" > /dev/null
+}'
+    options=(osascript -l JavaScript -e "$jxa" "$seconds" "$loop")
+    options+=("${items[@]}")
+    if [[ $action == foreground ]]; then
+        "${options[@]}" > /dev/null
+    else
+        nohup "${options[@]}" > /dev/null 2>&1 &
+    fi
 }
 
 reminders "$@"
