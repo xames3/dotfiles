@@ -2,7 +2,7 @@
 #
 # Author: Akshay Mestry <xa@mes3.dev>
 # Created on: 25 January 2018
-# Last updated on: 26 December 2026
+# Last updated on: 27 December 2026
 #
 # This file contains what bash and zsh share, in syntax that both understand.
 # The environment is set for all shells, the rest only for interactive ones.
@@ -470,8 +470,8 @@ EOF
 
     [[ -t 1 ]] && tty=1
     jq -r --argjson tty "$tty" '
-        {"Backlog": "38;5;1", "Todo": "38;5;8", "In Progress": "38;5;34",
-            "In Review and Under Testing": "38;5;214"} as $codes
+        {"Backlog": "38;5;197", "Todo": "38;5;250", "In Progress": "38;5;214",
+            "In Review and Under Testing": "38;5;34"} as $codes
         | ["TYPE", "NUMBER", "TITLE", "STATUS"],
         (.items[] | [.content.type, .content.number, .title,
             (if $tty == 1 and $codes[.status // ""]
